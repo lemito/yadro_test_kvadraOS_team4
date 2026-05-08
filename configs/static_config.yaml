@@ -14,7 +14,8 @@ components_manager:
             listener:  # configuring the main listening socket...
                 port: $server-port  # ...to listen on this port and...
                 task_processor: main-task-processor  # ...process incoming requests on this task processor.
-
+            server-name: $server-name
+            
         logging:
             fs-task-processor: fs-task-processor
             loggers:
@@ -38,6 +39,7 @@ components_manager:
         http-client-core:
             load-enabled: $is_testing
             fs-task-processor: fs-task-processor
+            user-agent: $server-name
 
         dns-client:
             fs-task-processor: fs-task-processor
@@ -55,7 +57,19 @@ components_manager:
             throttling_enabled: false
             url_trailing_slash: strict-match
 
-        handler-hello:  # Finally! Our handler.
-            path: /hello  # Registering handler by URL '/hello'.
-            method: GET,POST  # It will only reply to GET (HEAD) and POST requests.
-            task_processor: main-task-processor  # Run it on CPU bound task processor
+        handler-media-files:
+            path: /media_files
+            method: GET
+            task_processor: main-task-processor
+            inspecting-path: $inspecting-path
+            inspecting-path#fallback: "./"
+            inspecting-interval: $inspecting-interval
+            inspecting-interval#fallback: 30
+
+        media-scanner:
+            inspecting-path: $inspecting-path
+            inspecting-path#fallback: "./"
+            inspecting-interval: $inspecting-interval
+            inspecting-interval#fallback: 30
+            output-file: $output-file
+            output-file#fallback: "./.media_files"

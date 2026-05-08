@@ -4,4 +4,13 @@ logger-level: debug
 
 is-testing: true
 
-server-port: 8080
+server-port: 1234
+
+server-name: test_task4_os
+
+# Отслеживаемая директория
+inspecting-path: "./" # Пусть пока домашняя директория задается так. Можно поставить свою
+# Интервал отслеживания в секундах
+inspecting-interval: 30
+# Файл для сохранения результатов
+output-file: "./.media_files"

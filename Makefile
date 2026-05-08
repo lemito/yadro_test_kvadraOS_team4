@@ -26,6 +26,14 @@ $(addprefix build-, $(PRESETS)): build-%: build-%/CMakeCache.txt
 # Test
 .PHONY: $(addprefix test-, $(PRESETS))
 $(addprefix test-, $(PRESETS)): test-%: build-%/CMakeCache.txt
+	rm -rf build-debug/Testing/Temporary
+	cmake --build build-$* -j $(NPROCS)
+	cd build-$* && ((test -t 1 && GTEST_COLOR=1 PYTEST_ADDOPTS="--color=yes" ctest -V -R unittest) || ctest -V -R unittest)
+
+# Test including testsuite (must be run as non-root)
+.PHONY: $(addprefix test-all-, $(PRESETS))
+$(addprefix test-all-, $(PRESETS)): test-all-%: build-%/CMakeCache.txt
+	rm -rf build-debug/Testing/Temporary
 	cmake --build build-$* -j $(NPROCS)
 	cd build-$* && ((test -t 1 && GTEST_COLOR=1 PYTEST_ADDOPTS="--color=yes" ctest -V) || ctest -V)
 
