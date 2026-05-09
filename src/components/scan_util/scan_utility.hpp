@@ -48,7 +48,7 @@ inline std::unordered_map<std::string, std::vector<std::string>> ScanMediaFiles(
     for (auto& c : ext) c = static_cast<char>(std::tolower(c));
     auto it = ext_map.find(ext);
     if (it != ext_map.end()) {
-      categories[it->second].push_back(entry.path().string());
+      categories[it->second].push_back(entry.path().filename().string());
     }
   }
   return categories;
