@@ -61,10 +61,8 @@ components_manager:
             path: /media_files
             method: GET
             task_processor: main-task-processor
-            inspecting-path: $inspecting-path
-            inspecting-path#fallback: "./"
-            inspecting-interval: $inspecting-interval
-            inspecting-interval#fallback: 30
+
+        media-cache:
 
         media-scanner:
             inspecting-path: $inspecting-path

@@ -20,7 +20,9 @@ include_directories(src)
 
 add_library(
     ${PROJECT_NAME}_objs OBJECT
+    src/components/media_cache/media_cache_component.cpp
     src/components/media_scanner/media_scanner.cpp
+    src/services/media_cache.cpp
     src/views/MediaFiles/get/media_files_handler.cpp
 )
 target_link_libraries(

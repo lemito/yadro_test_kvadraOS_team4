@@ -7,6 +7,7 @@
 #include <userver/testsuite/testsuite_support.hpp>
 #include <userver/utils/daemon_run.hpp>
 
+#include "components/media_cache/media_cache_component.hpp"
 #include "components/media_scanner/media_scanner.hpp"
 #include "views/MediaFiles/get/media_files_handler.hpp"
 
@@ -19,6 +20,7 @@ int main(int argc, char* argv[]) {
           .Append<userver::clients::dns::Component>()
           .Append<userver::server::handlers::TestsControl>()
           .Append<userver::congestion_control::Component>()
+          .Append<task4_os::MediaCacheComponent>()
           .Append<task4_os::MediaFilesHandler>()
           .Append<task4_os::MediaScanner>();
 

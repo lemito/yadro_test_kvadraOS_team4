@@ -5,12 +5,13 @@
 
 #include <userver/components/component_config.hpp>
 #include <userver/components/component_context.hpp>
-#include <userver/concurrent/variable.hpp>
-#include <userver/engine/shared_mutex.hpp>
 #include <userver/server/handlers/http_handler_base.hpp>
-#include <userver/utils/periodic_task.hpp>
+
+#include "services/media_cache.hpp"
 
 namespace task4_os {
+
+class MediaCacheComponent;
 
 class MediaFilesHandler final
     : public userver::server::handlers::HttpHandlerBase {
@@ -27,14 +28,7 @@ class MediaFilesHandler final
   static userver::yaml_config::Schema GetStaticConfigSchema();
 
  private:
-  void Scan();
-
-  std::string inspecting_path_;
-  std::chrono::seconds inspecting_interval_;
-
-  userver::concurrent::Variable<std::string, userver::engine::SharedMutex>
-      cached_json_{"{\"audio\":[],\"video\":[],\"images\":[]}"};
-  userver::utils::PeriodicTask task_;
+  MediaCache& media_cache_;
 };
 
 }  // namespace task4_os

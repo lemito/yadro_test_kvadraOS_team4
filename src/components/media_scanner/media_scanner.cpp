@@ -4,44 +4,25 @@
 #include <fstream>
 
 #include <userver/formats/json/serialize.hpp>
-#include <userver/formats/json/value_builder.hpp>
 #include <userver/logging/log.hpp>
 #include <userver/testsuite/tasks.hpp>
-#include <userver/testsuite/testpoint.hpp>
-#include <userver/testsuite/testsuite_support.hpp>
 #include <userver/yaml_config/merge_schemas.hpp>
+#include "components/media_cache/media_cache_component.hpp"
 #include "components/scan_util/scan_utility.hpp"
 
 namespace task4_os {
 
-namespace {
-
-userver::formats::json::Value BuildJson(
-    const std::unordered_map<std::string, std::vector<std::string>>& cats) {
-  userver::formats::json::ValueBuilder builder(
-      userver::formats::common::Type::kObject);
-  for (const auto* cat : {"audio", "video", "images"}) {
-    userver::formats::json::ValueBuilder arr(
-        userver::formats::common::Type::kArray);
-    auto it = cats.find(cat);
-    if (it != cats.end()) {
-      for (const auto& f : it->second) arr.PushBack(f);
-    }
-    builder[cat] = std::move(arr);
-  }
-  return builder.ExtractValue();
-}
-
-}  // namespace
-
 MediaScanner::MediaScanner(const userver::components::ComponentConfig& config,
                            const userver::components::ComponentContext& context)
     : LoggableComponentBase(config, context),
-      inspecting_path_(config["inspecting-path"].As<std::string>("$HOME")),
+      inspecting_path_(
+          ExpandHome(config["inspecting-path"].As<std::string>("./"))),
       inspecting_interval_(
           std::chrono::seconds(config["inspecting-interval"].As<int>(30))),
       output_file_(
-          config["output-file"].As<std::string>("$HOME/.media_files")) {
+          ExpandHome(config["output-file"].As<std::string>("./.media_files"))),
+      media_cache_(context.FindComponent<MediaCacheComponent>().GetCache()) {
+  ScanAndWrite();
   userver::utils::StartPeriodicTask(
       task_, "media-scanner",
       userver::utils::PeriodicTask::Settings(
@@ -51,17 +32,17 @@ MediaScanner::MediaScanner(const userver::components::ComponentConfig& config,
 }
 
 void MediaScanner::ScanAndWrite() {
+  LOG_INFO() << "Scanning media files in " << inspecting_path_;
   auto categories = ScanMediaFiles(inspecting_path_);
-  std::string json_str =
-      userver::formats::json::ToString(BuildJson(categories));
+  media_cache_.Update(categories);
 
-  const std::string actual_output = ExpandHome(output_file_);
+  std::string json_str = media_cache_.GetJson();
 
-  std::filesystem::path p(actual_output);
+  std::filesystem::path p(output_file_);
   if (!p.parent_path().empty())
     std::filesystem::create_directories(p.parent_path());
 
-  std::string tmp_file = actual_output + ".tmp";
+  std::string tmp_file = output_file_ + ".tmp";
   {
     std::ofstream ofs(tmp_file);
     if (!ofs) {
@@ -70,8 +51,8 @@ void MediaScanner::ScanAndWrite() {
     }
     ofs << json_str;
   }
-  std::filesystem::rename(tmp_file, actual_output);
-  LOG_INFO() << "Media file list written to " << actual_output;
+  std::filesystem::rename(tmp_file, output_file_);
+  LOG_INFO() << "Media file list written to " << output_file_;
 }
 
 userver::yaml_config::Schema MediaScanner::GetStaticConfigSchema() {

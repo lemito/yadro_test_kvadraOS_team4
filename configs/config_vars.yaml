@@ -9,8 +9,8 @@ server-port: 1234
 server-name: test_task4_os
 
 # Отслеживаемая директория
-inspecting-path: "./" # Пусть пока домашняя директория задается так. Можно поставить свою
+inspecting-path: "$HOME" # Можно поставить свою
 # Интервал отслеживания в секундах
 inspecting-interval: 30
 # Файл для сохранения результатов
-output-file: "./.media_files"
+output-file: "$HOME/.media_files"

@@ -8,7 +8,11 @@
 #include <userver/components/loggable_component_base.hpp>
 #include <userver/utils/periodic_task.hpp>
 
+#include "services/media_cache.hpp"
+
 namespace task4_os {
+
+class MediaCacheComponent;
 
 class MediaScanner final : public userver::components::LoggableComponentBase {
  public:
@@ -26,6 +30,7 @@ class MediaScanner final : public userver::components::LoggableComponentBase {
   std::chrono::seconds inspecting_interval_;
   std::string output_file_;
   userver::utils::PeriodicTask task_;
+  MediaCache& media_cache_;
 };
 
 }  // namespace task4_os
