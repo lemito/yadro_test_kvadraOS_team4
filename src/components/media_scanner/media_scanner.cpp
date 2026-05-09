@@ -22,11 +22,12 @@ MediaScanner::MediaScanner(const userver::components::ComponentConfig& config,
       output_file_(
           ExpandHome(config["output-file"].As<std::string>("./.media_files"))),
       media_cache_(context.FindComponent<MediaCacheComponent>().GetCache()) {
-  ScanAndWrite();
+  // ScanAndWrite();
   userver::utils::StartPeriodicTask(
       task_, "media-scanner",
       userver::utils::PeriodicTask::Settings(
-          std::chrono::seconds(inspecting_interval_)),
+          std::chrono::seconds(inspecting_interval_),
+          userver::utils::PeriodicTask::Flags::kNow),
       [this] { ScanAndWrite(); },
       userver::testsuite::GetTestsuiteTasks(context));
 }
