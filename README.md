@@ -5,7 +5,7 @@
 После установки запуск производится командой: ```make start-debug```  (сборка происходит сразу) или командой ```make build-debug```   
 Результат доступен по URL: http://localhost:1234/media_files
 
-Конфигурация отслеживаемого каталога и интервала сканирования задаётся в config_vars.yaml и config_vars.testing.yaml. 
+Конфигурация отслеживаемого каталога и интервала сканирования задаётся в config_vars.yaml(для release) и config_vars.testing.yaml (для debug). 
 Чтобы поставить домашнюю директорию, необходима следующая конфигурация:
 ```yaml
 inspecting-path: "$HOME"
