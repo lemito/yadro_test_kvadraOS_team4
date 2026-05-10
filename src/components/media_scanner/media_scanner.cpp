@@ -15,6 +15,7 @@ namespace task4_os {
 MediaScanner::MediaScanner(const userver::components::ComponentConfig& config,
                            const userver::components::ComponentContext& context)
     : LoggableComponentBase(config, context),
+      fs_task_processor_(context.GetTaskProcessor("fs-task-processor")),
       inspecting_path_(
           ExpandHome(config["inspecting-path"].As<std::string>("./"))),
       inspecting_interval_(
@@ -33,27 +34,29 @@ MediaScanner::MediaScanner(const userver::components::ComponentConfig& config,
 }
 
 void MediaScanner::ScanAndWrite() {
-  LOG_INFO() << "Scanning media files in " << inspecting_path_;
-  auto categories = ScanMediaFiles(inspecting_path_);
-  media_cache_.Update(categories);
+  userver::engine::AsyncNoSpan(fs_task_processor_, [this] {
+    LOG_INFO() << "Scanning media files in " << inspecting_path_;
+    auto categories = ScanMediaFiles(inspecting_path_);
+    media_cache_.Update(categories);
 
-  std::string json_str = media_cache_.GetJson();
+    std::string json_str = media_cache_.GetJson();
 
-  std::filesystem::path p(output_file_);
-  if (!p.parent_path().empty())
-    std::filesystem::create_directories(p.parent_path());
+    std::filesystem::path p(output_file_);
+    if (!p.parent_path().empty())
+      std::filesystem::create_directories(p.parent_path());
 
-  std::string tmp_file = output_file_ + ".tmp";
-  {
-    std::ofstream ofs(tmp_file);
-    if (!ofs) {
-      LOG_ERROR() << "Cannot write to " << tmp_file;
-      return;
+    std::string tmp_file = output_file_ + ".tmp";
+    {
+      std::ofstream ofs(tmp_file);
+      if (!ofs) {
+        LOG_ERROR() << "Cannot write to " << tmp_file;
+        return;
+      }
+      ofs << json_str;
     }
-    ofs << json_str;
-  }
-  std::filesystem::rename(tmp_file, output_file_);
-  LOG_INFO() << "Media file list written to " << output_file_;
+    std::filesystem::rename(tmp_file, output_file_);
+    LOG_INFO() << "Media file list written to " << output_file_;
+  }).Get();
 }
 
 userver::yaml_config::Schema MediaScanner::GetStaticConfigSchema() {

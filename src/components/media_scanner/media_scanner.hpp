@@ -30,6 +30,7 @@ class MediaScanner final : public userver::components::LoggableComponentBase {
   std::chrono::seconds inspecting_interval_;
   std::string output_file_;
   userver::utils::PeriodicTask task_;
+  userver::engine::TaskProcessor& fs_task_processor_;
   MediaCache& media_cache_;
 };
 
